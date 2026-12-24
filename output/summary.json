@@ -1,0 +1,17 @@
+{
+  "total_matches": 1243,
+  "decided_matches": 1218,
+  "seasons": "2008-2026",
+  "myth1_toss_winner_win_pct": 51.6,
+  "myth2_chasing_win_pct": 54.4,
+  "myth2_defending_win_pct": 45.6,
+  "myth3_choose_field_win_pct": 54.7,
+  "myth3_choose_bat_win_pct": 45.3,
+  "myth4_score_200_matches": 212,
+  "myth4_score_200_win_pct": 75.9,
+  "myth5_pom_winning_team_pct": 97.6,
+  "most_wins_team": "Mumbai Indians",
+  "most_wins": 155,
+  "avg_first_score_first_season": 161.9,
+  "avg_first_score_latest_season": 195.7
+}

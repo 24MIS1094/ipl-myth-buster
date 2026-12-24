@@ -1,0 +1,125 @@
+
+--- Query 1 ---
+-- Query 1: Myth 1 - How often does the toss winner win the match?
+SELECT
+    COUNT(*) AS decided_matches,
+    SUM(toss_winner_won) AS toss_winner_wins,
+    ROUND(100.0 * SUM(toss_winner_won) / COUNT(*), 1) AS toss_winner_win_percentage
+FROM matches
+WHERE result_type = 'normal';
+
+ decided_matches  toss_winner_wins  toss_winner_win_percentage
+            1218               628                        51.6
+
+
+--- Query 2 ---
+-- Query 2: Myth 2 - Chasing vs defending (excluding rain-shortened matches)
+SELECT
+    COUNT(*) AS matches,
+    SUM(chasing_team_won) AS chasing_wins,
+    ROUND(100.0 * SUM(chasing_team_won) / COUNT(*), 1) AS chasing_win_percentage,
+    SUM(batting_first_won) AS defending_wins,
+    ROUND(100.0 * SUM(batting_first_won) / COUNT(*), 1) AS defending_win_percentage
+FROM matches
+WHERE result_type = 'normal' AND dl_applied = 0;
+
+ matches  chasing_wins  chasing_win_percentage  defending_wins  defending_win_percentage
+    1195           650                    54.4             545                      45.6
+
+
+--- Query 3 ---
+-- Query 3: Myth 3 - Bat first or field first after winning the toss?
+SELECT
+    toss_decision,
+    COUNT(*) AS matches,
+    SUM(toss_winner_won) AS wins,
+    ROUND(100.0 * SUM(toss_winner_won) / COUNT(*), 1) AS win_percentage
+FROM matches
+WHERE result_type = 'normal'
+GROUP BY toss_decision;
+
+toss_decision  matches  wins  win_percentage
+          bat      408   185            45.3
+        field      810   443            54.7
+
+
+--- Query 4 ---
+-- Query 4: Myth 4 - Does scoring 200+ batting first guarantee a win?
+SELECT
+    COUNT(*) AS matches_with_200_plus,
+    SUM(batting_first_won) AS wins,
+    ROUND(100.0 * SUM(batting_first_won) / COUNT(*), 1) AS win_percentage
+FROM matches
+WHERE result_type = 'normal'
+  AND dl_applied = 0
+  AND first_innings_score >= 200;
+
+ matches_with_200_plus  wins  win_percentage
+                   212   161            75.9
+
+
+--- Query 5 ---
+-- Query 5: Myth 5 - Player of the Match from the winning team?
+SELECT
+    COUNT(*) AS matches,
+    SUM(pom_from_winning_team) AS pom_from_winner,
+    ROUND(100.0 * SUM(pom_from_winning_team) / COUNT(*), 1) AS percentage
+FROM matches
+WHERE result_type = 'normal'
+  AND player_of_match_team IS NOT NULL;
+
+ matches  pom_from_winner  percentage
+    1218             1189        97.6
+
+
+--- Query 6 ---
+-- Query 6: Top 10 teams by match wins
+SELECT team, matches_played, wins, toss_wins, win_percentage
+FROM team_summary
+ORDER BY wins DESC
+LIMIT 10;
+
+                       team  matches_played  wins  toss_wins  win_percentage
+             Mumbai Indians             291   157        160           53.95
+        Chennai Super Kings             266   148        133           55.64
+      Kolkata Knight Riders             278   142        135           51.08
+           Rajasthan Royals             251   125        137           49.80
+Royal Challengers Bangalore             240   116        113           48.33
+        Sunrisers Hyderabad             211   103        100           48.82
+            Kings XI Punjab             190    88         85           46.32
+           Delhi Daredevils             161    67         80           41.61
+             Delhi Capitals             120    62         68           51.67
+             Gujarat Titans              77    47         36           61.04
+
+
+--- Query 7 ---
+-- Query 7: Average first-innings score by season
+SELECT
+    season_year,
+    COUNT(*) AS matches,
+    ROUND(AVG(first_innings_score), 1) AS avg_first_innings_score,
+    MAX(first_innings_score) AS highest_first_innings_score
+FROM matches
+WHERE result_type = 'normal' AND dl_applied = 0
+GROUP BY season_year
+ORDER BY season_year;
+
+ season_year  matches  avg_first_innings_score  highest_first_innings_score
+        2008       56                    161.9                          240
+        2009       53                    150.3                          211
+        2010       59                    165.3                          246
+        2011       69                    155.6                          232
+        2012       74                    157.5                          222
+        2013       74                    156.3                          263
+        2014       58                    163.6                          231
+        2015       54                    165.2                          235
+        2016       56                    164.3                          248
+        2017       57                    166.7                          230
+        2018       57                    172.1                          245
+        2019       57                    168.3                          232
+        2021      115                    164.1                          235
+        2022       74                    171.1                          222
+        2023       71                    183.0                          257
+        2024       71                    189.6                          287
+        2025       69                    190.9                          286
+        2026       71                    195.7                          264
